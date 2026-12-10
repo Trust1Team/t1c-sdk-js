@@ -5,6 +5,7 @@
 import {LocalConnection} from '../core/client/Connection';
 import {EidBe} from './smartcards/token/eid/be/EidBe';
 import {AbstractEidBE} from './smartcards/token/eid/be/EidBeModel';
+import {AbstractEidBeBosa} from './smartcards/token/eid/be/EidBeBosaModel';
 import {Aventra} from './smartcards/token/pki/aventra4/Aventra';
 import {AbstractAventra} from './smartcards/token/pki/aventra4/AventraModel';
 import {AbstractOberthur73} from './smartcards/token/pki/oberthur73/OberthurModel';
@@ -64,7 +65,7 @@ import { AbstractVdds } from './file/vdds/VddsModel';
 
 export interface AbstractFactory {
   createEidGeneric(reader_id: string): AbstractEidGeneric;
-  createEidBE(reader_id: string): AbstractEidBE;
+  createEidBE(reader_id: string): AbstractEidBE & AbstractEidBeBosa;
   createEidDiplad(reader_id: string): AbstractEidDiplad;
   createEidLUX(
     reader_id: string,
@@ -164,7 +165,7 @@ export class ModuleFactory implements AbstractFactory {
     );
   }
 
-  public createEidBE(reader_id: string): AbstractEidBE {
+  public createEidBE(reader_id: string): AbstractEidBE & AbstractEidBeBosa {
     return new EidBe(this.url, CONTAINER_BEID, this.connection, reader_id);
   }
 

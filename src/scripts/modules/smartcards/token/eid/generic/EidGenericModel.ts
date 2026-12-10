@@ -77,7 +77,9 @@ export class TokenSignResponse extends DataObjectResponse {
 
 export class TokenSignResponseData {
   constructor(
-      public data?: string
+      public data?: string,
+      /** Connector 4.0.0+, Belgian eID only: 'bosa' when the signature was made through BOSA esign. */
+      public signatureSource?: string
   ) {}
 }
 

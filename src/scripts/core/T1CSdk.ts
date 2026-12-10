@@ -3,6 +3,7 @@ import { LocalConnection } from './client/Connection';
 import { T1CLibException } from './exceptions/CoreExceptions';
 import { AbstractEidGeneric } from '../modules/smartcards/token/eid/generic/EidGenericModel';
 import { AbstractEidBE } from '../modules/smartcards/token/eid/be/EidBeModel';
+import { AbstractEidBeBosa } from '../modules/smartcards/token/eid/be/EidBeBosaModel';
 import { AbstractAventra } from '../modules/smartcards/token/pki/aventra4/AventraModel';
 import { AbstractOberthur73 } from '../modules/smartcards/token/pki/oberthur73/OberthurModel';
 import { T1CConfig } from './T1CConfig';
@@ -219,7 +220,7 @@ export class T1CClient {
     return this.moduleFactory.createRawPrint();
   };
 
-  public beid = (reader_id: string): AbstractEidBE => {
+  public beid = (reader_id: string): AbstractEidBE & AbstractEidBeBosa => {
     return this.moduleFactory.createEidBE(reader_id);
   };
 

@@ -29,6 +29,7 @@ export * from './scripts/modules/smartcards/payment/crelan/CrelanModel';
 
 export * from './scripts/modules/smartcards/token/eid/be/EidBe';
 export * from './scripts/modules/smartcards/token/eid/be/EidBeModel';
+export * from './scripts/modules/smartcards/token/eid/be/EidBeBosaModel';
 
 export * from './scripts/modules/smartcards/token/eid/lux/EidLux';
 export * from './scripts/modules/smartcards/token/eid/lux/EidLuxModel';

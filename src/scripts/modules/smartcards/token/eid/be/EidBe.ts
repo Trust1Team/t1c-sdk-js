@@ -19,10 +19,19 @@ import {Options} from "../../../Card";
 import {ResponseHandler} from "../../../../../util/ResponseHandler";
 import {CertParser} from "../../../../../util/CertParser";
 import {ConnectorKeyUtil} from "../../../../../..";
+import {
+    AbstractEidBeBosa,
+    BosaPrepareSigningOptions,
+    BosaSignBulkData,
+    BosaSignBulkResponse,
+    BosaSigningStatusResponse,
+    BosaStatusOptions,
+    BosaStatusResponse
+} from "./EidBeBosaModel";
 
 const semver = require('semver');
 
-export class EidBe implements AbstractEidBE {
+export class EidBe implements AbstractEidBE, AbstractEidBeBosa {
     static PATH_TOKEN_APP = '/apps/token';
     static PATH_READERS = '/readers';
     static ALL_DATA = '/all-data';
@@ -44,6 +53,12 @@ export class EidBe implements AbstractEidBE {
     static VERIFY_PRIV_KEY_REF = 'non-repudiation';
     static SUPPORTED_ALGOS = '/supported-algorithms';
     static RESET_BULK_PIN = "/reset-bulk-pin"
+    // OPTIONAL BOSA esign endpoints (Trust1Connector 4.0.0+)
+    static BOSA_SIGNING_STATUS = '/signing-status';
+    static BOSA_PREPARE_SIGNING = '/prepare-signing';
+    static BOSA_SIGN_BULK = '/sign-bulk';
+    static BOSA_STATUS = '/modules/bosa/status';
+    static BOSA_MIN_CONNECTOR_VERSION = '4.0.0';
 
     constructor(
         protected baseUrl: string,
@@ -428,6 +443,108 @@ export class EidBe implements AbstractEidBE {
 
     resetBulkPin(callback?: (error: T1CLibException, data: BoolDataResponse) => void): Promise<BoolDataResponse> {
         return this.connection.get(this.baseUrl, this.tokenApp(EidBe.RESET_BULK_PIN, false), undefined, undefined, callback);
+    }
+
+    // ---------------------------------------------------------------------------------
+    // OPTIONAL BOSA esign helpers (Trust1Connector 4.0.0+). Not needed for signing:
+    // sign() / signRaw() already route eID 1.8 signatures through esign when needed.
+    // ---------------------------------------------------------------------------------
+
+    /**
+     * OPTIONAL. How a signature for the eID in this reader would be made now.
+     * `source` is 'card' (eID 1.7, or BOSA off/unavailable), 'bosa' (esign with a valid
+     * remote certificate) or 'none' (BOSA path but not ready yet, see `action`).
+     */
+    public signingStatus(
+        callback?: (error: T1CLibException, data: BosaSigningStatusResponse) => void
+    ): Promise<BosaSigningStatusResponse> {
+        const unsupported = this.bosaUnsupported(callback);
+        if (unsupported) return unsupported;
+        return this.connection.get(
+            this.baseUrl,
+            this.tokenApp(EidBe.BOSA_SIGNING_STATUS, true),
+            undefined,
+            undefined,
+            callback
+        );
+    }
+
+    /**
+     * OPTIONAL. Makes sure this eID 1.8 has a valid BOSA remote signing certificate: when there
+     * is none (or it expired) the connector asks esign to retrieve one (onboarding the first time)
+     * and waits until the user has finished. Resolves with the signing status afterwards.
+     * Rejects with BOSA_NOT_AVAILABLE (820001) for an eID 1.7 or when the BOSA path is not active.
+     */
+    public prepareSigning(
+        options?: BosaPrepareSigningOptions,
+        callback?: (error: T1CLibException, data: BosaSigningStatusResponse) => void
+    ): Promise<BosaSigningStatusResponse> {
+        const unsupported = this.bosaUnsupported(callback);
+        if (unsupported) return unsupported;
+        const params = options && options.timeout !== undefined ? {timeout: options.timeout} : undefined;
+        return this.connection.post(
+            this.baseUrl,
+            this.tokenApp(EidBe.BOSA_PREPARE_SIGNING, true),
+            {},
+            params,
+            undefined,
+            callback
+        );
+    }
+
+    /**
+     * OPTIONAL. Signs many hashes with one esign consent per request of at most 50 hashes.
+     * Only for an eID 1.8 on the BOSA path; otherwise rejects with BOSA_NOT_AVAILABLE (820001)
+     * and you keep using `sign(body, true)` per hash. No PIN is sent: the user confirms in esign.
+     */
+    public signBulk(
+        body: BosaSignBulkData,
+        callback?: (error: T1CLibException, data: BosaSignBulkResponse) => void
+    ): Promise<BosaSignBulkResponse> {
+        const unsupported = this.bosaUnsupported(callback);
+        if (unsupported) return unsupported;
+        return this.connection.post(
+            this.baseUrl,
+            this.tokenApp(EidBe.BOSA_SIGN_BULK, true),
+            body,
+            undefined,
+            undefined,
+            callback
+        );
+    }
+
+    /**
+     * OPTIONAL. esign health information (detection, version, certificate state) for support
+     * pages, checked for the eID in this reader.
+     */
+    public bosaStatus(
+        options?: BosaStatusOptions,
+        callback?: (error: T1CLibException, data: BosaStatusResponse) => void
+    ): Promise<BosaStatusResponse> {
+        const unsupported = this.bosaUnsupported(callback);
+        if (unsupported) return unsupported;
+        const params: any = {};
+        if (this.reader_id && this.reader_id.length) params.readerId = this.reader_id;
+        if (options && options.refresh) params.refresh = true;
+        return this.connection.get(
+            this.baseUrl,
+            EidBe.BOSA_STATUS,
+            Object.keys(params).length ? params : undefined,
+            undefined,
+            callback
+        );
+    }
+
+    /** Rejects early when the connector version is known and older than 4.0.0. */
+    protected bosaUnsupported(callback?: (error: T1CLibException, data: any) => void): Promise<any> | undefined {
+        const version = this.connection.cfg && this.connection.cfg.version;
+        if (!version) return undefined;
+        const coerced = semver.coerce(version);
+        if (!coerced || !semver.lt(coerced.version, EidBe.BOSA_MIN_CONNECTOR_VERSION)) return undefined;
+        return ResponseHandler.error(
+            new T1CLibException('112999', 'BOSA esign functions need Trust1Connector ' + EidBe.BOSA_MIN_CONNECTOR_VERSION + ' or later (connector ' + version + ')'),
+            callback
+        );
     }
 
     // resolves the reader_id in the base URL

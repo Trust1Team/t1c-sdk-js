@@ -355,20 +355,17 @@ export abstract class GenericConnection implements Connection {
           return reject(thrownError);
         }
         default: {
+          // Connector 4.0.0+ adds `error` (e.g. BOSA_CERT_REQUIRED) and `origin` to BOSA errors; undefined otherwise.
+          const thrownError = new T1CLibException(
+            code,
+            description,
+            undefined,
+            error.response?.data?.error,
+            error.response?.data?.origin
+          );
           // @ts-ignore
-          callback(
-            new T1CLibException(
-              code,
-              description
-            ),
-            null
-          );
-          return reject(
-            new T1CLibException(
-              code,
-              description
-            )
-          );
+          callback(thrownError, null);
+          return reject(thrownError);
         }
       }
     }
