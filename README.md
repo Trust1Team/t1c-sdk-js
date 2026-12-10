@@ -53,15 +53,20 @@ npm install --global webpack
 ```
 
 To build the Trust1Connector JS SDK yourself you need to do the following:
+
+
+This is required because dist/T1CSdk.js must be rebuilt. Do not publish using an existing or stale dist directory.
 ```shell script
-$ yarn 
-// or 
-$ npm install
+yarn install --frozen-lockfile
 ```
+
+Update tag version
+```zsh
+npm version 3.8.13 --no-git-tag-version
+```
+
 ```shell script
-$ yarn build-prod
-// or
-$ npm run build-prod
+yarn build-prod
 ```
 The outcome can be found in the folders
 * dist
