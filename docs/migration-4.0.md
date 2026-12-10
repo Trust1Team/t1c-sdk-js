@@ -38,7 +38,7 @@ platforms and all other card types behave as in 3.8.x.
 | Errors | | New error codes `820001`-`820016` (see section 4). |
 
 **What you should check:** if your application shows its own PIN pad for eID signing, hide it when
-`signingStatus().data.source` is `'bosa'` (the PIN is entered in esign). Nothing else is required.
+`signingStatus().data.source` is not `'card'` (on the BOSA path the PIN is entered in esign, also during onboarding). Nothing else is required.
 
 ## 3. Optional BOSA helpers
 
