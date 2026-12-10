@@ -2,7 +2,7 @@
 [![][t1c-logo]][Trust1Connector-url]
 
 The Trust1Connector SDK (t1c-sdk-js), is a javascript library to facilitate the integration with the Trust1Connector. The library simplifies the execution to the connector and works asynchronously.
-This is version 3 of the library, and is intended to be used with Trust1Connector v3+. For previous versions (v1 and v2), please refer to: [t1c-lib-js (v1/v2)][Trust1Connector-archived-t1c-lib]
+This is version 4 of the library, and is intended to be used with Trust1Connector v3+ (BOSA helpers need v4). For previous versions (v1 and v2), please refer to: [t1c-lib-js (v1/v2)][Trust1Connector-archived-t1c-lib]
 
 When the Trust1Connector isn’t installed the library will return an uninitialised client which can be used to download a client installer.
 
@@ -21,6 +21,18 @@ If you have version 1/2.x.x installed you have two options:
 $ npm i trust1connector@2.4.3
 ```
 > __For security reasons v1 and v2 are deprecated__
+
+## Version 4.0.0
+
+SDK 4.0.0 ships together with Trust1Connector 4.0.0. Existing integrations keep working without
+code changes, and the default `t1cApiUrl` (`https://t1c.t1t.io` with the `https://localhost`
+fallback) is unchanged.
+
+New and **optional**: BOSA esign helpers for the Belgian eID 1.8 on `client.beid(readerId)`:
+`signingStatus()`, `prepareSigning()`, `signBulk()` and `bosaStatus()`, plus BOSA error details
+(`error`, `origin`) on `T1CLibException`. They need connector 4.0.0 or later.
+
+See [docs/migration-4.0.md](docs/migration-4.0.md) for what changed and what (little) to check.
 
 ## Browser Local Network Access
 

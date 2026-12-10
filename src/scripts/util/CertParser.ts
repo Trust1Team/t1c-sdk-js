@@ -132,7 +132,11 @@ export class CertParser {
     public static processTokenCertificate36(response: TokenCertificateExtendedResponse, callback?: (error: T1CLibException, data: TokenCertificateResponse) => void):  Promise<TokenCertificateResponse> {
         if (response.data.certificates) {
             const cert = response.data.certificates[0];
-            const tokenCert = new TokenCertificate(cert.certificate, undefined, cert.certificateType, cert.id)
+            // `certificate` stays the first certificate (unchanged behaviour). `certificates` (additive, SDK 4.0.0)
+            // lists every certificate the connector returned, e.g. the BOSA esign CA/root after the card's own CA
+            // for a Belgian eID 1.8 on the BOSA path.
+            const all = response.data.certificates.map(c => c.certificate).filter(c => !!c) as string[];
+            const tokenCert = new TokenCertificate(cert.certificate, all, cert.certificateType, cert.id)
             return ResponseHandler.response(new TokenCertificateResponse(this.processTokenCert(tokenCert), response.success), callback);
         } else {
             return ResponseHandler.error(new T1CLibException('302102', "Certificates not found"), callback)

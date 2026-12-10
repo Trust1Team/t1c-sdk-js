@@ -355,20 +355,19 @@ export abstract class GenericConnection implements Connection {
           return reject(thrownError);
         }
         default: {
+          // Connector 4.0.0+ adds `error` (e.g. BOSA_CERT_REQUIRED) and `origin` to BOSA errors (820001-820016).
+          // Only those codes get the extra fields, so every other error keeps its 3.8.x shape.
+          const isBosa = /^8200(0[1-9]|1[0-6])$/.test(String(code));
+          const thrownError = new T1CLibException(
+            code,
+            description,
+            undefined,
+            isBosa ? error.response?.data?.error : undefined,
+            isBosa ? error.response?.data?.origin : undefined
+          );
           // @ts-ignore
-          callback(
-            new T1CLibException(
-              code,
-              description
-            ),
-            null
-          );
-          return reject(
-            new T1CLibException(
-              code,
-              description
-            )
-          );
+          callback(thrownError, null);
+          return reject(thrownError);
         }
       }
     }
