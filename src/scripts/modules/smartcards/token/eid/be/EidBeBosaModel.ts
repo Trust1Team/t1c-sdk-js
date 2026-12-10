@@ -66,7 +66,7 @@ export interface BosaBulkHash {
 export interface BosaSignBulkData {
   /** Hashes to sign, in order. The connector splits them in esign requests of at most 50 hashes. */
   hashes: BosaBulkHash[];
-  /** Optional check of the hash length: 'sha2_256' | 'sha2_384' | 'sha2_512'. */
+  /** Optional check of the hash length: 'sha2_256' | 'sha2_384' | 'sha2_512' (or 'sha256' | 'sha384' | 'sha512'). */
   algorithm?: string;
   /** Seconds to wait for esign per request (connector default when omitted). */
   timeout?: number;

@@ -16,7 +16,7 @@ code `112999` ("Functionality not found") without calling the connector.
 | Optional BOSA helpers on `client.beid(readerId)`: `signingStatus()`, `prepareSigning()`, `signBulk()`, `bosaStatus()` | No | Only for Belgian eID 1.8 with BOSA esign. See section 3. |
 | `T1CLibException` gains optional `error` and `origin` | No | Only set for BOSA errors (codes `820001`-`820016`). Other errors keep exactly the same fields. |
 | `TokenCertificate.certificates` (array) is now filled by the single-certificate calls (`rootCertificate()`, `intermediateCertificates()`, ...) | No | `certificate` is still the first certificate. The array lists every certificate the connector returned, e.g. the BOSA esign CA / root after the card's own CA. |
-| `TokenSignResponseData.signatureSource` | No | `'bosa'` when the connector signed through esign. Absent otherwise. |
+| `TokenSignResponseData.signatureSource` | No | Belgian eID on connector 4.0.0+: `'bosa'` (signed through esign) or `'card'`. Absent with 3.x connectors. |
 | `client.beid()` return type is `AbstractEidBE & AbstractEidBeBosa` | No | Still assignable to `AbstractEidBE`. Only code that *implements* the SDK factory interface `AbstractFactory.createEidBE` itself must return the new helpers too. |
 | `BosaErrorCodes`, `isBosaError()` exported | No | Helpers to recognise BOSA errors. |
 
