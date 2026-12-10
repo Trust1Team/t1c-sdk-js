@@ -109,7 +109,9 @@ try {
   await client.beid(readerId).sign(data);
 } catch (e) {
   if (isBosaError(e) && e.error === 'BOSA_CERT_REQUIRED') {
-    await client.beid(readerId).prepareSigning();
+    await client.beid(readerId).prepareSigning();   // then retry the signature
+  } else {
+    throw e;
   }
 }
 ```
