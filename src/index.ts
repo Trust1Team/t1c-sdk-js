@@ -13,6 +13,7 @@ export * from './scripts/util/Polyfills';
 export * from './scripts/util/UrlUtil';
 export * from './scripts/util/Utils';
 export * from './scripts/util/ConnectorKeyUtil';
+export * from './scripts/util/LocalNetworkAccess';
 
 export * from './scripts/modules/smartcards/payment/PaymentCard';
 export * from './scripts/modules/smartcards/token/TokenCard';
@@ -28,6 +29,7 @@ export * from './scripts/modules/smartcards/payment/crelan/CrelanModel';
 
 export * from './scripts/modules/smartcards/token/eid/be/EidBe';
 export * from './scripts/modules/smartcards/token/eid/be/EidBeModel';
+export * from './scripts/modules/smartcards/token/eid/be/EidBeBosaModel';
 
 export * from './scripts/modules/smartcards/token/eid/lux/EidLux';
 export * from './scripts/modules/smartcards/token/eid/lux/EidLuxModel';
