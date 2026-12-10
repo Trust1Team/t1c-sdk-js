@@ -134,6 +134,13 @@ describe('Existing errors keep their shape', () => {
     expect('origin' in err).toBe(false);
     expect(isBosaError(err)).toBe(false);
   });
+
+  it('ignores error/origin on non-BOSA codes even when the connector sends them', async () => {
+    mock.onAny().reply(400, { success: false, code: 111, description: 'Reader error', error: 'READER_ERROR', origin: 'connector' });
+    const err = await makeEid(makeConnection()).address().catch((e) => e);
+    expect('error' in err).toBe(false);
+    expect('origin' in err).toBe(false);
+  });
 });
 
 describe('CertParser - certificates array (additive)', () => {
